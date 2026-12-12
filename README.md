@@ -22,15 +22,18 @@ It is meant for personal use. Free tiers have no uptime guarantee, and you must 
 | `google` | Google Cloud TTS | API key | about 1M–4M characters / month | te hi ta kn ml bn mr gu en |
 | `sarvam` | Sarvam AI (Bulbul) | API key | Free credits on sign-up | te hi ta kn ml bn mr gu en |
 | `gemini` | Gemini TTS | AI Studio key | Small daily free quota | te hi ta kn ml bn mr gu en |
-| `elevenlabs` | ElevenLabs | API key | 10k characters / month | en hi ta; add te with `eleven_v3` (see below) |
+| `elevenlabs` | ElevenLabs | API key | 10k characters / month | en hi ta; all nine with `eleven_v3` (see below) |
 
 For Telugu, the strongest free options are Azure (F0), Google and Sarvam.
 
-**Telugu on ElevenLabs.** The default model has no Telugu. Use `eleven_v3`:
+**All languages on ElevenLabs.** The default model covers only English, Hindi and Tamil. `eleven_v3` speaks all nine
+(Telugu, Hindi, Tamil, Kannada, Malayalam, Bengali, Marathi, Gujarati, English), and FreeTTS turns them all on when you pick it:
 
 ```powershell
-$env:ELEVENLABS_MODEL = "eleven_v3"; $env:ELEVENLABS_LANGS = "en,hi,ta,te"; npm start
+$env:ELEVENLABS_MODEL = "eleven_v3"; npm start
 ```
+
+Set `ELEVENLABS_LANGS` (e.g. `te,en`) only if you want fewer.
 
 On the free plan the API only allows ElevenLabs' built-in voices, not Voice Library voices.
 
@@ -62,7 +65,7 @@ Settings (environment variables):
 | `MAX_INPUT_CHARS` | `20000` | |
 | `GEMINI_TTS_MODEL` | `gemini-2.5-flash-preview-tts` | |
 | `SARVAM_TTS_MODEL` | `bulbul:v2` | `SARVAM_FEMALE_SPEAKER` and `SARVAM_MALE_SPEAKER` also apply. |
-| `ELEVENLABS_MODEL` / `ELEVENLABS_LANGS` | `eleven_multilingual_v2` / `en,hi,ta` | |
+| `ELEVENLABS_MODEL` / `ELEVENLABS_LANGS` | `eleven_multilingual_v2` / `en,hi,ta` (all nine with `eleven_v3`) | |
 | `FFMPEG_PATH` | `ffmpeg` | |
 
 `data/store.json` holds your provider keys in plain text. Don't share it or commit it.

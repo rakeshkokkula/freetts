@@ -1,14 +1,16 @@
 import { chunkText } from '../lang.ts';
 import { joinAudio } from '../audio.ts';
-import type { Gender, Provider, SpeakResult } from '../types.ts';
+import { LANGS as ALL_LANGS, type Gender, type Provider, type SpeakResult } from '../types.ts';
 import { call, requireKey } from './http.ts';
 
 /**
  * ElevenLabs. eleven_multilingual_v2 covers English, Hindi and Tamil but not Telugu,
- * so the router only sends those languages here. For Telugu, set ELEVENLABS_MODEL=eleven_v3 and add te to ELEVENLABS_LANGS.
+ * so the router only sends those languages here. eleven_v3 speaks all of FreeTTS's languages (tested: te hi ta kn ml bn mr gu en),
+ * so with ELEVENLABS_MODEL=eleven_v3 every language is on unless ELEVENLABS_LANGS narrows it.
  */
 const MODEL = process.env.ELEVENLABS_MODEL || 'eleven_multilingual_v2';
-const LANGS = (process.env.ELEVENLABS_LANGS || 'en,hi,ta').split(',').map((s) => s.trim()) as Provider['languages'][number][];
+const DEFAULT_LANGS = MODEL.startsWith('eleven_v3') ? ALL_LANGS.join(',') : 'en,hi,ta';
+const LANGS = (process.env.ELEVENLABS_LANGS || DEFAULT_LANGS).split(',').map((s) => s.trim()) as Provider['languages'][number][];
 // Models that accept a language_code: send the detected language so short or mixed text is read in the right language.
 const TAKES_LANGUAGE_CODE = /^eleven_(v3|flash_v2_5|turbo_v2_5)/.test(MODEL);
 const VOICES: Record<Gender, string> = {
