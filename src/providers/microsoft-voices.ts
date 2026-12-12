@@ -1,6 +1,6 @@
 import type { Gender, Lang } from '../types.ts';
 
-/** Microsoft neural voice names, shared by the Edge read-aloud service and Azure Speech. */
+/** Microsoft neural voice names, used by Azure Speech. */
 export const MS_VOICES: Record<Lang, Record<Gender, string>> = {
   te: { female: 'te-IN-ShrutiNeural', male: 'te-IN-MohanNeural' },
   hi: { female: 'hi-IN-SwaraNeural', male: 'hi-IN-MadhurNeural' },

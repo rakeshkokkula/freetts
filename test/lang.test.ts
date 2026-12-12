@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { chunkText, detectLang, normalizeLang, parseVoice } from '../src/lang.ts';
 
-const IDS = ['edge', 'azure', 'google'];
+const IDS = ['azure', 'google', 'sarvam'];
 
 test('detects language from script', () => {
   assert.equal(detectLang('నమస్కారం, ఎలా ఉన్నారు?'), 'te');
@@ -25,9 +25,9 @@ test('parses voice strings', () => {
   assert.deepEqual(parseVoice('male', IDS), { gender: 'male' });
   assert.deepEqual(parseVoice('onyx', IDS), { gender: 'male' });
   assert.deepEqual(parseVoice('te-male', IDS), { gender: 'male', lang: 'te' });
-  assert.deepEqual(parseVoice('edge:te-IN-MohanNeural', IDS), {
+  assert.deepEqual(parseVoice('azure:te-IN-MohanNeural', IDS), {
     gender: 'female',
-    provider: 'edge',
+    provider: 'azure',
     nativeVoice: 'te-IN-MohanNeural',
     lang: 'te',
   });

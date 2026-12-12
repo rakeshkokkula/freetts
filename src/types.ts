@@ -13,7 +13,7 @@ export interface SpeakRequest {
   text: string;
   lang: Lang;
   gender: Gender;
-  /** Provider-specific voice name, set when the client pinned one ("edge:te-IN-MohanNeural"). */
+  /** Provider-specific voice name, set when the client pinned one ("azure:te-IN-MohanNeural"). */
   nativeVoice?: string;
   /** 1.0 = normal. */
   speed: number;

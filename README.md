@@ -18,17 +18,17 @@ It is meant for personal use. Free tiers have no uptime guarantee, and you must 
 
 | id | Provider | Key | Free tier (check the provider's own page, they change) | Languages |
 |---|---|---|---|---|
-| `edge` | Microsoft Edge Read Aloud (off by default, see below) | none | Unofficial, no published limit | te hi ta kn ml bn mr gu en |
 | `azure` | Azure AI Speech | key + region | F0: 0.5M characters / month | te hi ta kn ml bn mr gu en |
 | `google` | Google Cloud TTS | API key | about 1M–4M characters / month | te hi ta kn ml bn mr gu en |
 | `sarvam` | Sarvam AI (Bulbul) | API key | Free credits on sign-up | te hi ta kn ml bn mr gu en |
 | `gemini` | Gemini TTS | AI Studio key | Small daily free quota | te hi ta kn ml bn mr gu en |
 | `elevenlabs` | ElevenLabs | API key | 10k characters / month | en hi ta (no Telugu on the default model) |
 
-`edge` would need no key, but it is **off by default**. It talks to the service behind the Edge browser's
-read-aloud feature, which is not a public API. In December 2026 that service refused this client with HTTP 403,
-because Microsoft now requires an obfuscated access token. FreeTTS does not try to get around that check.
-Use the keyed providers. For Telugu, the strongest free options are Azure (F0), Google and Sarvam.
+For Telugu, the strongest free options are Azure (F0), Google and Sarvam.
+
+**One account per provider.** Add the key from your own account with each provider. Don't create extra accounts
+to stack free tiers: most providers' terms forbid it, and they can close every linked account. More than one key
+for a provider is only meant for cases like a team or work account you are allowed to use.
 
 ## Run it
 
@@ -84,8 +84,8 @@ with client.audio.speech.with_streaming_response.create(
 | Field | Values |
 |---|---|
 | `input` | The text. Long text is split at sentence ends and joined back into one file. |
-| `model` | `auto` (also `tts-1`, `tts-1-hd`, `gpt-4o-mini-tts`) lets the router choose. A provider id such as `edge` or `sarvam` uses only that provider. |
-| `voice` | `female` / `male` / `auto`, a language plus a gender (`te-female`, `hi-male`), an OpenAI name (`alloy`, `onyx`, …, mapped to a gender), or `provider:voice` to use one exact voice, e.g. `edge:te-IN-MohanNeural`. |
+| `model` | `auto` (also `tts-1`, `tts-1-hd`, `gpt-4o-mini-tts`) lets the router choose. A provider id such as `azure` or `sarvam` uses only that provider. |
+| `voice` | `female` / `male` / `auto`, a language plus a gender (`te-female`, `hi-male`), an OpenAI name (`alloy`, `onyx`, …, mapped to a gender), or `provider:voice` to use one exact voice, e.g. `azure:te-IN-MohanNeural`. |
 | `language` | Optional: `te`, `hi`, `ta`, `kn`, `ml`, `bn`, `mr`, `gu`, `en`. Without it, the language is read from the text. Devanagari text counts as Hindi; send `"language":"mr"` for Marathi. |
 | `response_format` | `mp3` (default), `wav`, `opus`, `aac`, `flac`, `pcm` |
 | `speed` | 0.25–4, default 1. Each provider clamps it to its own range. |
@@ -121,3 +121,7 @@ npm run dev
 
 Each provider is one file in `src/providers/` that follows the `Provider` interface in `src/types.ts`. To add one,
 write the file and add it to `src/providers/index.ts`.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

@@ -10,6 +10,7 @@ const PORT = Number(process.env.PORT || 3002);
 const DATA_FILE = process.env.FREETTS_DATA || fileURLToPath(new URL('../data/store.json', import.meta.url));
 
 const store = new Store(DATA_FILE);
+store.pruneProviders(PROVIDERS.map((p) => p.id));
 const router = new Router(store, PROVIDERS);
 const app = createApp(store, router);
 

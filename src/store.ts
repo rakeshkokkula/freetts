@@ -49,11 +49,20 @@ export class Store {
       unifiedKey: `freetts-${randomBytes(24).toString('base64url')}`,
       keys: [],
       priority: [],
-      // Edge's read-aloud service now rejects third-party clients (HTTP 403), so it starts switched off.
-      disabled: ['edge'],
+      disabled: [],
       limits: {},
       usage: {},
     };
+  }
+
+  /** Drop provider ids that no longer exist (e.g. the removed "edge"), so saved settings stay valid. */
+  pruneProviders(ids: string[]) {
+    const known = (x: string) => ids.includes(x);
+    const { priority, disabled } = this.data;
+    if (priority.every(known) && disabled.every(known)) return;
+    this.data.priority = priority.filter(known);
+    this.data.disabled = disabled.filter(known);
+    this.save();
   }
 
   save() {

@@ -70,7 +70,7 @@ export interface ParsedVoice {
  *   "auto" / "" / "female" / "male"     gender only, language from the text
  *   "te-female", "hi-male"              language + gender
  *   "alloy", "onyx", ...                OpenAI names, mapped to a gender
- *   "edge:te-IN-MohanNeural"            pin one provider and one of its own voices
+ *   "azure:te-IN-MohanNeural"           pin one provider and one of its own voices
  */
 export function parseVoice(voice: unknown, knownProviders: readonly string[]): ParsedVoice {
   const v = typeof voice === 'string' ? voice.trim() : '';
