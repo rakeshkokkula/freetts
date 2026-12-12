@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FreeTTS</title>
+<style>
+  :root {
+    --bg: #f6f4ef; --card: #fff; --ink: #1d1d1b; --muted: #6b6a66; --line: #e3e0d8;
+    --accent: #c8321e; --ok: #2f7d4f; --warn: #b7791f;
+    font-family: system-ui, "Segoe UI", "Noto Sans Telugu", "Noto Sans Devanagari", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); }
+  main { max-width: 960px; margin: 0 auto; padding: 32px 20px 64px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+  h1 { font-size: 28px; margin: 0; letter-spacing: -0.02em; }
+  h1 span { color: var(--accent); }
+  h2 { font-size: 17px; margin: 0 0 14px; }
+  .sub { color: var(--muted); font-size: 14px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  input, select, textarea, button { font: inherit; font-size: 14px; }
+  input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
+  textarea { min-height: 96px; resize: vertical; }
+  button { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--ink); background: var(--ink); color: #fff; cursor: pointer; }
+  button.ghost { background: #fff; color: var(--ink); border-color: var(--line); }
+  button.danger { background: #fff; color: var(--accent); border-color: var(--line); }
+  button:disabled { opacity: 0.5; cursor: default; }
+  .row { display: grid; gap: 12px; grid-template-columns: repeat(4, 1fr); margin-top: 12px; }
+  .actions { display: flex; gap: 10px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+  .status { font-size: 13px; color: var(--muted); }
+  .status.err { color: var(--accent); }
+  audio { width: 100%; margin-top: 14px; }
+  .provider { border-top: 1px solid var(--line); padding: 14px 0; }
+  .provider:first-of-type { border-top: 0; padding-top: 0; }
+  .phead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .pname { font-weight: 600; }
+  .rank { font-variant-numeric: tabular-nums; color: var(--muted); width: 20px; }
+  .tag { font-size: 12px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+  .tag.on { color: var(--ok); border-color: #bfe0cc; }
+  .tag.off { color: var(--muted); }
+  .tag.cool { color: var(--warn); border-color: #f0d9a8; }
+  .spacer { flex: 1; }
+  .small { padding: 4px 10px; font-size: 13px; }
+  .meta { font-size: 13px; color: var(--muted); margin: 6px 0 0 30px; }
+  .meta a { color: var(--muted); }
+  .keys { margin: 8px 0 0 30px; }
+  .key { display: flex; align-items: center; gap: 10px; font-size: 13px; padding: 4px 0; }
+  .bar { width: 120px; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--ink); }
+  .addkey { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 8px; margin: 8px 0 0 30px; }
+  pre { background: #1d1d1b; color: #f6f4ef; padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 13px; }
+  #login { max-width: 480px; }
+  .hidden { display: none; }
+  @media (max-width: 700px) { .row { grid-template-columns: 1fr 1fr; } .addkey { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Free<span>TTS</span></h1>
+    <span class="sub">Free text-to-speech tiers behind one <code>/v1/audio/speech</code></span>
+  </header>
+
+  <section id="login">
+    <h2>Unlock</h2>
+    <label for="ukey">Unified key (printed in the terminal when the server starts)</label>
+    <input id="ukey" type="password" placeholder="freetts-..." autocomplete="off" />
+    <div class="actions"><button id="unlock">Unlock</button><span id="loginStatus" class="status"></span></div>
+  </section>
+
+  <div id="app" class="hidden">
+    <section>
+      <h2>Try a voice</h2>
+      <label for="text">Text (language is detected from the script)</label>
+      <textarea id="text">నమస్కారం! ఇది ఉచిత వాయిస్ జనరేటర్ పరీక్ష.</textarea>
+      <div class="row">
+        <div><label for="lang">Language</label><select id="lang"></select></div>
+        <div><label for="gender">Voice</label><select id="gender"><option value="female">Female</option><option value="male">Male</option></select></div>
+        <div><label for="model">Provider</label><select id="model"><option value="auto">Auto (failover)</option></select></div>
+        <div><label for="speed">Speed</label><input id="speed" type="number" min="0.5" max="2" step="0.05" value="1" /></div>
+      </div>
+      <div class="actions">
+        <button id="speak">Generate</button>
+        <a id="download" class="hidden" download="freetts.mp3"><button class="ghost" type="button">Download</button></a>
+        <span id="speakStatus" class="status"></span>
+      </div>
+      <audio id="player" controls class="hidden"></audio>
+    </section>
+
+    <section>
+      <h2>Providers</h2>
+      <p class="sub" style="margin-top:-6px">Tried top to bottom. When one fails or runs out of free characters, the next one takes over.</p>
+      <div id="providers"></div>
+    </section>
+
+    <section>
+      <h2>Use it from code</h2>
+      <pre id="snippet"></pre>
+    </section>
+  </div>
+</main>
+
+<script>
+const LANG_NAMES = { auto: 'Auto-detect', te: 'Telugu', hi: 'Hindi', ta: 'Tamil', kn: 'Kannada', ml: 'Malayalam', bn: 'Bengali', mr: 'Marathi', gu: 'Gujarati', en: 'English' };
+const $ = (id) => document.getElementById(id);
+let key = localStorage.getItem('freetts-key') || '';
+let state = null;
+let lastUrl = null;
+
+for (const [v, n] of Object.entries(LANG_NAMES)) $('lang').add(new Option(n, v));
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, { ...opts, headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', ...(opts.headers || {}) } });
+  if (!res.ok) {
+    let msg = `HTTP ${res.status}`;
+    try { msg = (await res.json()).error.message; } catch {}
+    throw new Error(msg);
+  }
+  return res;
+}
+
+async function unlock() {
+  key = $('ukey').value.trim() || key;
+  $('loginStatus').textContent = '';
+  try {
+    await load();
+    localStorage.setItem('freetts-key', key);
+    $('login').classList.add('hidden');
+    $('app').classList.remove('hidden');
+  } catch (e) {
+    $('loginStatus').textContent = e.message;
+    $('loginStatus').className = 'status err';
+  }
+}
+
+async function load() {
+  state = await (await api('/api/providers')).json();
+  render();
+}
+
+function fmt(n) { return n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n); }
+
+function render() {
+  const model = $('model');
+  const chosen = model.value;
+  model.length = 1;
+  for (const p of state.providers) model.add(new Option(p.name, p.id));
+  model.value = chosen || 'auto';
+
+  const list = [...state.providers].sort((a, b) => (a.rank < 0 ? 99 : a.rank) - (b.rank < 0 ? 99 : b.rank));
+  const box = $('providers');
+  box.innerHTML = '';
+  list.forEach((p) => {
+    const el = document.createElement('div');
+    el.className = 'provider';
+    const cooling = p.keys.some((k) => k.coolingUntil);
+    const ready = p.enabled && (!p.needsKey || p.keys.length);
+    el.innerHTML = `
+      <div class="phead">
+        <span class="rank">${p.enabled ? p.rank + 1 : '–'}</span>
+        <span class="pname"></span>
+        <span class="tag ${ready ? 'on' : 'off'}">${!p.enabled ? 'off' : ready ? 'ready' : 'needs a key'}</span>
+        ${cooling ? '<span class="tag cool">cooling down</span>' : ''}
+        <span class="spacer"></span>
+        <button class="ghost small" data-act="up" title="Try earlier">↑</button>
+        <button class="ghost small" data-act="down" title="Try later">↓</button>
+        <button class="ghost small" data-act="toggle">${p.enabled ? 'Turn off' : 'Turn on'}</button>
+      </div>
+      <div class="meta"><span class="free"></span> · <a target="_blank" rel="noopener">get a key</a> · ${p.languages.join(', ')}</div>
+      <div class="keys"></div>
+      ${p.needsKey ? `<form class="addkey">
+        <input name="value" type="password" placeholder="Paste ${p.name} API key" required autocomplete="off" />
+        ${p.needsRegion ? '<input name="region" placeholder="Region, e.g. centralindia" required />' : '<input name="label" placeholder="Label (optional)" />'}
+        <input name="limit" type="number" min="1" placeholder="Monthly char cap" />
+        <button class="small">Add key</button>
+      </form>` : ''}`;
+    el.querySelector('.pname').textContent = p.name;
+    el.querySelector('.free').textContent = p.freeTier;
+    el.querySelector('a').href = p.signupUrl;
+    const keys = el.querySelector('.keys');
+    for (const k of p.keys) {
+      const row = document.createElement('div');
+      row.className = 'key';
+      const pct = k.limit ? Math.min(100, (k.usage.chars / k.limit) * 100) : 0;
+      row.innerHTML = `<span class="klabel"></span>
+        <span class="bar" title="${k.limit ? pct.toFixed(1) + '% of monthly cap' : 'no cap'}"><i style="width:${pct}%"></i></span>
+        <span>${fmt(k.usage.chars)}${k.limit ? ' / ' + fmt(k.limit) : ''} chars · ${k.usage.requests} ok · ${k.usage.failures} failed</span>
+        ${k.coolingUntil ? `<span class="tag cool">until ${new Date(k.coolingUntil).toLocaleTimeString()}</span>` : ''}
+        ${p.needsKey ? '<span class="spacer"></span><button class="danger small">Remove</button>' : ''}`;
+      row.querySelector('.klabel').textContent = k.label + (k.region ? ` (${k.region})` : '');
+      const rm = row.querySelector('button');
+      if (rm) rm.onclick = async () => { if (confirm('Remove this key?')) { await api(`/api/keys/${k.id}`, { method: 'DELETE' }); load(); } };
+      keys.appendChild(row);
+    }
+    const form = el.querySelector('form');
+    if (form) form.onsubmit = async (ev) => {
+      ev.preventDefault();
+      const fd = Object.fromEntries(new FormData(form));
+      try { await api('/api/keys', { method: 'POST', body: JSON.stringify({ provider: p.id, ...fd }) }); load(); }
+      catch (e) { alert(e.message); }
+    };
+    el.querySelectorAll('[data-act]').forEach((b) => (b.onclick = () => act(p.id, b.dataset.act)));
+    box.appendChild(el);
+  });
+
+  const base = location.origin;
+  $('snippet').textContent =
+`# curl
+curl ${base}/v1/audio/speech \\
+  -H "Authorization: Bearer YOUR_UNIFIED_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"model":"auto","voice":"te-female","input":"నమస్కారం"}' \\
+  --output out.mp3
+
+# Python (official openai package)
+from openai import OpenAI
+client = OpenAI(base_url="${base}/v1", api_key="YOUR_UNIFIED_KEY")
+with client.audio.speech.with_streaming_response.create(
+    model="auto", voice="te-male", input="నమస్కారం") as r:
+    r.stream_to_file("out.mp3")`;
+}
+
+async function act(id, what) {
+  let order = [...state.order];
+  const all = state.providers.map((p) => p.id);
+  let disabled = all.filter((x) => !state.providers.find((p) => p.id === x).enabled);
+  if (what === 'toggle') {
+    disabled = disabled.includes(id) ? disabled.filter((x) => x !== id) : [...disabled, id];
+    order = [...order, ...all.filter((x) => !order.includes(x))];
+  } else {
+    const i = order.indexOf(id);
+    const j = what === 'up' ? i - 1 : i + 1;
+    if (i < 0 || j < 0 || j >= order.length) return;
+    [order[i], order[j]] = [order[j], order[i]];
+    order = [...order, ...all.filter((x) => !order.includes(x))];
+  }
+  await api('/api/settings', { method: 'PUT', body: JSON.stringify({ priority: order, disabled }) });
+  load();
+}
+
+$('speak').onclick = async () => {
+  const st = $('speakStatus');
+  st.className = 'status';
+  st.textContent = 'Generating…';
+  $('speak').disabled = true;
+  try {
+    const lang = $('lang').value;
+    const body = { model: $('model').value, input: $('text').value, voice: $('gender').value, speed: Number($('speed').value) || 1 };
+    if (lang !== 'auto') body.language = lang;
+    const t0 = performance.now();
+    const res = await api('/v1/audio/speech', { method: 'POST', body: JSON.stringify(body) });
+    const blob = await res.blob();
+    if (lastUrl) URL.revokeObjectURL(lastUrl);
+    lastUrl = URL.createObjectURL(blob);
+    $('player').src = lastUrl;
+    $('player').classList.remove('hidden');
+    $('player').play().catch(() => {});
+    $('download').href = lastUrl;
+    $('download').download = `freetts.${res.headers.get('X-Audio-Format') || 'mp3'}`;
+    $('download').classList.remove('hidden');
+    const tries = Number(res.headers.get('X-Failover-Attempts') || 0);
+    st.textContent = `${res.headers.get('X-Routed-Via')} · ${res.headers.get('X-Voice')} · ${res.headers.get('X-Language')} · ${((performance.now() - t0) / 1000).toFixed(1)}s${tries ? ` · ${tries} skipped/failed before this` : ''}`;
+  } catch (e) {
+    st.textContent = e.message;
+    st.className = 'status err';
+  } finally {
+    $('speak').disabled = false;
+    load().catch(() => {});
+  }
+};
+
+$('unlock').onclick = unlock;
+$('ukey').addEventListener('keydown', (e) => e.key === 'Enter' && unlock());
+if (key) unlock();
+</script>
+</body>
+</html>
