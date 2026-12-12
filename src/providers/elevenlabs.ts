@@ -5,10 +5,12 @@ import { call, requireKey } from './http.ts';
 
 /**
  * ElevenLabs. eleven_multilingual_v2 covers English, Hindi and Tamil but not Telugu,
- * so the router only sends those languages here. Set ELEVENLABS_MODEL and ELEVENLABS_LANGS to use a newer model.
+ * so the router only sends those languages here. For Telugu, set ELEVENLABS_MODEL=eleven_v3 and add te to ELEVENLABS_LANGS.
  */
 const MODEL = process.env.ELEVENLABS_MODEL || 'eleven_multilingual_v2';
 const LANGS = (process.env.ELEVENLABS_LANGS || 'en,hi,ta').split(',').map((s) => s.trim()) as Provider['languages'][number][];
+// Models that accept a language_code: send the detected language so short or mixed text is read in the right language.
+const TAKES_LANGUAGE_CODE = /^eleven_(v3|flash_v2_5|turbo_v2_5)/.test(MODEL);
 const VOICES: Record<Gender, string> = {
   // Current built-in voices; these work on the free plan (Voice Library voices need a paid plan over the API).
   female: process.env.ELEVENLABS_FEMALE_VOICE || 'EXAVITQu4vr4xnSDxMaL', // Sarah
@@ -37,6 +39,7 @@ export const elevenlabs: Provider = {
           body: JSON.stringify({
             text: chunk,
             model_id: MODEL,
+            ...(TAKES_LANGUAGE_CODE ? { language_code: req.lang } : {}),
             voice_settings: { stability: 0.5, similarity_boost: 0.75, speed: Math.min(1.2, Math.max(0.7, req.speed)) },
           }),
         },

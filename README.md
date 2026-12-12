@@ -22,9 +22,17 @@ It is meant for personal use. Free tiers have no uptime guarantee, and you must 
 | `google` | Google Cloud TTS | API key | about 1M–4M characters / month | te hi ta kn ml bn mr gu en |
 | `sarvam` | Sarvam AI (Bulbul) | API key | Free credits on sign-up | te hi ta kn ml bn mr gu en |
 | `gemini` | Gemini TTS | AI Studio key | Small daily free quota | te hi ta kn ml bn mr gu en |
-| `elevenlabs` | ElevenLabs | API key | 10k characters / month | en hi ta (no Telugu on the default model) |
+| `elevenlabs` | ElevenLabs | API key | 10k characters / month | en hi ta; add te with `eleven_v3` (see below) |
 
 For Telugu, the strongest free options are Azure (F0), Google and Sarvam.
+
+**Telugu on ElevenLabs.** The default model has no Telugu. Use `eleven_v3`:
+
+```powershell
+$env:ELEVENLABS_MODEL = "eleven_v3"; $env:ELEVENLABS_LANGS = "en,hi,ta,te"; npm start
+```
+
+On the free plan the API only allows ElevenLabs' built-in voices, not Voice Library voices.
 
 **One account per provider.** Add the key from your own account with each provider. Don't create extra accounts
 to stack free tiers: most providers' terms forbid it, and they can close every linked account. More than one key
