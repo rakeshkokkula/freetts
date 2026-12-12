@@ -1,5 +1,7 @@
 # FreeTTS
 
+**Website:** https://rakeshkokkula.github.io/freetts/ (listen to Telugu samples)
+
 FreeTTS is a self-hosted router for text-to-speech. It puts the free tiers of several TTS providers behind one
 OpenAI-compatible endpoint, `POST /v1/audio/speech`. It is built for Telugu, Hindi, the other major Indian
 languages, and English.
@@ -132,6 +134,10 @@ npm run dev
 
 Each provider is one file in `src/providers/` that follows the `Provider` interface in `src/types.ts`. To add one,
 write the file and add it to `src/providers/index.ts`.
+
+## Website
+
+`site/` is the landing page, deployed to GitHub Pages by `.github/workflows/pages.yml`. FreeTTS itself runs on your own PC; the website is only an introduction.
 
 ## License
 

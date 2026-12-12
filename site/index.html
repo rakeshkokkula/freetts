@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FreeTTS · free text-to-speech for Telugu and Indian languages</title>
+<meta name="description" content="Self-hosted router that puts free text-to-speech tiers behind one OpenAI-compatible endpoint. Built for Telugu, Hindi, Tamil and other Indian languages." />
+<meta property="og:title" content="FreeTTS · free TTS for Telugu and Indian languages" />
+<meta property="og:description" content="Free text-to-speech tiers behind one OpenAI-compatible endpoint, with failover and usage caps. Runs on your own PC." />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c8321e'/%3E%3Cpath d='M9 12v8M14 9v14M19 12v8M24 14v4' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f6f4ef; --card: #fff; --ink: #1d1d1b; --muted: #6b6a66; --line: #e3e0d8;
+    --accent: #c8321e; --accent-soft: #fbe9e5; --ok: #2f7d4f; --code: #1f2128;
+    font-family: system-ui, "Segoe UI", "Noto Sans Telugu", "Noto Sans Devanagari", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.55; }
+  a { color: var(--accent); }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 22px; }
+
+  header { padding: 64px 0 40px; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; color: var(--muted); }
+  .logo { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); display: grid; place-items: center; }
+  h1 { font-size: clamp(38px, 6vw, 60px); line-height: 1.05; letter-spacing: -0.03em; margin: 18px 0 14px; }
+  h1 span { color: var(--accent); }
+  .lead { font-size: 19px; color: #3c3b38; max-width: 640px; margin: 0 0 26px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 10px; font-weight: 600; text-decoration: none; font-size: 15px; }
+  .btn-main { background: var(--ink); color: #fff; }
+  .btn-main:hover { background: #000; }
+  .btn-ghost { border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+  .btn-ghost:hover { border-color: #cfcbc1; }
+  .langs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
+  .lang { padding: 5px 11px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 14px; }
+
+  section { padding: 34px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 24px; letter-spacing: -0.02em; margin: 0 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+
+  .listen { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .clip { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  .clip b { display: block; margin-bottom: 4px; }
+  .clip .te { font-family: "Noto Sans Telugu", sans-serif; font-size: 17px; margin: 6px 0 12px; }
+  .clip small { color: var(--muted); }
+  audio { width: 100%; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  .card h3 { margin: 0 0 6px; font-size: 16px; }
+  .card p { margin: 0; color: #4a4945; font-size: 14.5px; }
+  .num { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 13px; margin-bottom: 10px; }
+
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; font-size: 14.5px; }
+  th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12.5px; text-transform: none; color: var(--muted); font-weight: 600; background: #fbfaf7; }
+  tr:last-child td { border-bottom: 0; }
+  .table-wrap { overflow-x: auto; }
+
+  pre { background: var(--code); color: #e9e7e1; padding: 16px 18px; border-radius: 12px; overflow-x: auto; font-size: 13.5px; line-height: 1.6; margin: 0 0 14px; }
+  code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
+  p code, li code, td code { background: #ece9e1; padding: 1px 6px; border-radius: 5px; font-size: 0.92em; }
+  .step { font-weight: 600; margin: 18px 0 8px; }
+
+  .rules { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 12px; padding: 16px 20px; }
+  .rules ul { margin: 0; padding-left: 20px; }
+  .rules li { margin: 4px 0; }
+
+  footer { padding: 30px 0 60px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+  footer a { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 32 32"><path d="M8 12v8M13 9v14M18 12v8M23 14v4" stroke="white" stroke-width="3" stroke-linecap="round"/></svg>
+      </span>
+      FreeTTS
+    </div>
+    <h1>Free text-to-speech,<br /><span>made for Telugu.</span></h1>
+    <p class="lead">A small server you run on your own PC. It puts the free tiers of Azure, Google, Sarvam, Gemini and ElevenLabs behind one OpenAI-compatible endpoint, and switches to the next provider when one fails or runs out.</p>
+    <div class="cta">
+      <a class="btn btn-main" href="https://github.com/rakeshkokkula/freetts">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        Code on GitHub
+      </a>
+      <a class="btn btn-ghost" href="#start">Get started</a>
+    </div>
+    <div class="langs" aria-label="Supported languages">
+      <span class="lang">తెలుగు</span><span class="lang">हिन्दी</span><span class="lang">தமிழ்</span><span class="lang">ಕನ್ನಡ</span>
+      <span class="lang">മലയാളം</span><span class="lang">বাংলা</span><span class="lang">मराठी</span><span class="lang">ગુજરાતી</span><span class="lang">English</span>
+    </div>
+  </header>
+
+  <section>
+    <h2>Listen</h2>
+    <p class="sub">Made through FreeTTS with a free ElevenLabs key and the <code>eleven_v3</code> model.</p>
+    <div class="listen">
+      <div class="clip">
+        <b>Telugu · male</b>
+        <div class="te" lang="te">నమస్కారం! ఇది ఫ్రీ టీటీఎస్ టెస్ట్. తెలుగు బాగా వినిపిస్తుందా?</div>
+        <audio controls preload="none" src="samples/telugu-male.mp3"></audio>
+      </div>
+      <div class="clip">
+        <b>Telugu · female</b>
+        <div class="te" lang="te">నమస్కారం! ఇది ఫ్రీ టీటీఎస్ టెస్ట్. తెలుగు బాగా వినిపిస్తుందా?</div>
+        <audio controls preload="none" src="samples/telugu-female.mp3"></audio>
+      </div>
+    </div>
+    <p class="sub" style="margin-top:12px"><small>Sample voices generated with <a href="https://elevenlabs.io">ElevenLabs</a> built-in voices.</small></p>
+  </section>
+
+  <section>
+    <h2>What it does</h2>
+    <p class="sub">Your apps talk to one endpoint. FreeTTS deals with the providers.</p>
+    <div class="grid">
+      <div class="card"><span class="num">1</span><h3>One key</h3><p>Clients use a single <code>freetts-…</code> key. Your provider keys never leave your PC.</p></div>
+      <div class="card"><span class="num">2</span><h3>Failover</h3><p>Providers are tried in your order. If one fails, hits a rate limit or runs out, the next one answers.</p></div>
+      <div class="card"><span class="num">3</span><h3>Usage caps</h3><p>Characters are counted per key per month, so a key stops before its free tier runs out.</p></div>
+      <div class="card"><span class="num">4</span><h3>Language from the text</h3><p>Telugu, Devanagari, Tamil, Kannada, Malayalam, Bengali and Gujarati script are detected automatically.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Providers</h2>
+    <p class="sub">Free tiers change, so check each provider's own page.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Provider</th><th>Free tier</th><th>Languages</th></tr></thead>
+        <tbody>
+          <tr><td>Azure AI Speech</td><td>F0: 0.5M characters / month</td><td>All nine</td></tr>
+          <tr><td>Google Cloud TTS</td><td>About 1M–4M characters / month</td><td>All nine</td></tr>
+          <tr><td>Sarvam AI (Bulbul)</td><td>Free credits on sign-up</td><td>All nine</td></tr>
+          <tr><td>Gemini TTS</td><td>Small daily free quota</td><td>All nine</td></tr>
+          <tr><td>ElevenLabs</td><td>10k characters / month</td><td>All nine with <code>eleven_v3</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="start">
+    <h2>Get started</h2>
+    <p class="sub">Needs Node 20 or newer. ffmpeg is optional (it adds opus, aac and flac output).</p>
+    <div class="step">1. Install and run</div>
+<pre><code>git clone https://github.com/rakeshkokkula/freetts.git
+cd freetts
+npm install
+$env:ELEVENLABS_MODEL = "eleven_v3"   # optional: ElevenLabs in all nine languages
+npm start</code></pre>
+    <div class="step">2. Add a key</div>
+    <p>Open the dashboard at <code>http://127.0.0.1:3002</code>, add a free key from any provider, and copy your FreeTTS key from the terminal.</p>
+    <div class="step">3. Make speech</div>
+<pre><code>from openai import OpenAI
+client = OpenAI(base_url="http://127.0.0.1:3002/v1", api_key="YOUR_FREETTS_KEY")
+with client.audio.speech.with_streaming_response.create(
+        model="auto", voice="te-female", input="నమస్కారం! ఎలా ఉన్నారు?") as r:
+    r.stream_to_file("out.mp3")</code></pre>
+    <p>Any app that speaks the OpenAI <code>/v1/audio/speech</code> API works the same way. All the options are in the <a href="https://github.com/rakeshkokkula/freetts#readme">README</a>.</p>
+  </section>
+
+  <section>
+    <h2>Fair use</h2>
+    <div class="rules">
+      <ul>
+        <li>It's for personal use. Free tiers have no uptime guarantee.</li>
+        <li><b>One account per provider.</b> Don't create extra accounts to stack free tiers; most providers forbid it.</li>
+        <li>Follow each provider's terms, including any attribution their free plan asks for.</li>
+        <li>Keep it on your own PC. Anyone with your FreeTTS key can use your provider quotas.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    MIT licensed · Made by <a href="https://www.instagram.com/rkkokkula.dev/">Rakesh Kokkula (@rkkokkula.dev)</a> ·
+    More free tools in <a href="https://github.com/rakeshkokkula/ai-build-logs">AI Build Logs</a>
+  </footer>
+</div>
+</body>
+</html>
